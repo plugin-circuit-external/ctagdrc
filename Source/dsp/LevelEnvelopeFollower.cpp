@@ -65,6 +65,7 @@ void LevelEnvelopeFollower::updatePeak(const float* const* channelData, int numC
                 currMaxPeak *= peakDecay;
             else currMaxPeak = 0.0f;
         }
+        if (!std::isfinite(currMaxPeak)) currMaxPeak = 0.0f;
     }
 }
 

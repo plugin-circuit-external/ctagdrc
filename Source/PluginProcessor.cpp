@@ -9,7 +9,10 @@
 */
 
 #include "PluginProcessor.h"
+#include "util/include/Constants.h"
+#if !CTAGDRC_HEADLESS
 #include "PluginEditor.h"
+#endif
 
 //==============================================================================
 CtagdrcAudioProcessor::CtagdrcAudioProcessor()
@@ -191,21 +194,45 @@ bool CtagdrcAudioProcessor::hasEditor() const
 
 AudioProcessorEditor* CtagdrcAudioProcessor::createEditor()
 {
+#if CTAGDRC_HEADLESS
+    return nullptr;
+#else
     return new CtagdrcAudioProcessorEditor(*this, parameters);
+#endif
 }
 
 //==============================================================================
 void CtagdrcAudioProcessor::getStateInformation(MemoryBlock& destData)
 {
-    // You should use this method to store your parameters in the memory block.
-    // You could do that either as raw data, or use the XML or ValueTree classes
-    // as intermediaries to make it easy to save and load complex data.
+    auto state = parameters.copyState();
+    state.setProperty("thresholdSet", thresholdSet.load(), nullptr);
+    state.setProperty("attackSet", attackSet.load(), nullptr);
+    if (const auto xml = state.createXml())
+        copyXmlToBinary(*xml, destData);
 }
 
 void CtagdrcAudioProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
-    // You should use this method to restore your parameters from this memory block,
-    // whose contents will have been created by the getStateInformation() call.
+    const auto xml = getXmlFromBinary(data, sizeInBytes);
+    if (xml == nullptr || !xml->hasTagName(parameters.state.getType()))
+        return;
+
+    auto state = ValueTree::fromXml(*xml);
+    for (auto child : state)
+        if (!std::isfinite(static_cast<double>(child["value"])))
+            child.removeProperty("value", nullptr);
+    parameters.replaceState(state);
+
+    for (auto* parameter : getParameters())
+        if (const auto* p = dynamic_cast<RangedAudioParameter*>(parameter))
+            parameterChanged(p->paramID, *parameters.getRawParameterValue(p->paramID));
+
+    // The compressor starts with a threshold of -20 dB and an attack of 10 ms, not with those shown, until it is given a value.
+    // That is part of how it sounds, so it is saved, too.
+    thresholdSet = state.getProperty("thresholdSet", true);
+    attackSet = state.getProperty("attackSet", true);
+    if (!thresholdSet) compressor.setThreshold(-20.0f);
+    if (!attackSet) compressor.setAttack(10.0f);
 }
 
 //==============================================================================
@@ -219,13 +246,21 @@ void CtagdrcAudioProcessor::parameterChanged(const String& parameterID, float ne
 {
     if (parameterID == "inputgain") compressor.setInput(newValue);
     else if (parameterID == "power") compressor.setPower(!static_cast<bool>(newValue));
-    else if (parameterID == "threshold") compressor.setThreshold(newValue);
+    else if (parameterID == "threshold")
+    {
+        compressor.setThreshold(newValue);
+        thresholdSet = true;
+    }
     else if (parameterID == "automakeup") compressor.setAutoMakeup(static_cast<bool>(newValue));
     else if (parameterID == "autoattack")
     {
         const bool newBool = static_cast<bool>(newValue);
         compressor.setAutoAttack(newBool);
-        if (!newBool)compressor.setAttack(*parameters.getRawParameterValue("attack"));
+        if (!newBool)
+        {
+            compressor.setAttack(*parameters.getRawParameterValue("attack"));
+            attackSet = true;
+        }
     }
     else if (parameterID == "autorelease")
     {
@@ -235,7 +270,11 @@ void CtagdrcAudioProcessor::parameterChanged(const String& parameterID, float ne
     }
     else if (parameterID == "ratio") compressor.setRatio(newValue);
     else if (parameterID == "knee") compressor.setKnee(newValue);
-    else if (parameterID == "attack") compressor.setAttack(newValue);
+    else if (parameterID == "attack")
+    {
+        compressor.setAttack(newValue);
+        attackSet = true;
+    }
     else if (parameterID == "release") compressor.setRelease(newValue);
     else if (parameterID == "makeup") compressor.setMakeup(newValue);
     else if (parameterID == "lookahead")

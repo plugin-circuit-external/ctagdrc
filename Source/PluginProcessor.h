@@ -71,5 +71,6 @@ private:
     Compressor compressor;
     LevelEnvelopeFollower inLevelFollower;
     LevelEnvelopeFollower outLevelFollower;
+    std::atomic<bool> thresholdSet{false}, attackSet{false}; // whether the compressor has got the parameter's value yet
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CtagdrcAudioProcessor)
 };

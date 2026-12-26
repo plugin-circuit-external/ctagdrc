@@ -35,6 +35,11 @@ void SmoothingFilter::process(const double& sample)
     state = a1 * sample + b1 * state;
 }
 
+void SmoothingFilter::reset()
+{
+    state = 0.0;
+}
+
 double SmoothingFilter::getState()
 {
     return state;

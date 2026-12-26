@@ -38,6 +38,9 @@ public:
     // Set time-frame in seconds, recalculates needed coefficients
     void setAlphaWithTime(float timeInSeconds);
 
+    // Sets the current value to zero
+    void reset();
+
     // Gets current value
     double getState();
 

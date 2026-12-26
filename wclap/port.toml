@@ -1,0 +1,40 @@
+title = "CTAGDRC"
+description = "Compressor with automatic attack, release and makeup, and look-ahead"
+authors = ["Phillip Lamp"]
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/p-hlp/CTAGDRC"
+version = "1.0.0"
+
+[upstream]
+repository = "https://github.com/p-hlp/CTAGDRC"
+commit = "c113ccc5bece0cec8e5e051d32fe6fe6a61a73e5"
+changes = "Built for WebAssembly, with the editor as a separate web module, a saved state, an engine that recovers from infinite input, and another power symbol."
+
+[[component]]
+name = "SimpleCompressor"
+kind = "library"
+license = "GPL-3.0-or-later"
+url = "https://github.com/DanielRudrich/SimpleCompressor"
+copyright = ["Copyright (C) 2019 Daniel Rudrich"]
+note = "the look-ahead follows it"
+paths = ["Source/dsp/LookAhead.cpp"]
+notice = ["LICENSE"]
+
+[[component]]
+name = "Roboto"
+kind = "font"
+license = "Apache-2.0"
+url = "https://github.com/googlefonts/roboto-2"
+copyright = ["Copyright 2011 Google Inc. All Rights Reserved."]
+paths = ["Fonts/Roboto-Light.ttf", "Fonts/Roboto-Regular.ttf", "Fonts/Roboto-Medium.ttf", "Fonts/Roboto-Bold.ttf"]
+notice = ["kit:licenses/Apache-2.0.txt"]
+
+[[component]]
+name = "Power symbol"
+kind = "artwork"
+license = "GPL-3.0-or-later"
+url = "https://github.com/plugin-circuit-external/ctagdrc/tree/wclap/wclap/images"
+copyright = ["the authors of this port"]
+note = "in place of the original's, whose origin isn't known"
+paths = ["wclap/images/power_white.svg"]
+notice = ["LICENSE"]

@@ -66,6 +66,9 @@ process(const float* src, const int numSamples)
         }
     }
 
+    // One sample that is no number or infinite would stay in them for good
+    if (!std::isfinite(peakState) || !std::isfinite(rmsState)) peakState = rmsState = 0.0;
+
     // Calculate average ballistics & crest factor
     avgAttackTime /= numSamples;
     avgReleaseTime /= numSamples;

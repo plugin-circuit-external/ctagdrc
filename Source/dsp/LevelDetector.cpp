@@ -105,6 +105,8 @@ void LevelDetector::applyBallistics(float* src, int numSamples)
     // Apply ballistics to src buffer
     for (int i = 0; i < numSamples; ++i)
         src[i] = processPeakBranched(src[i]);
+
+    if (!std::isfinite(state01)) state01 = 0.0; // or an infinite input silences it for good
 }
 
 void LevelDetector::processCrestFactor(const float* src, int numSamples)
@@ -115,6 +117,8 @@ void LevelDetector::processCrestFactor(const float* src, int numSamples)
         crestFactor.process(src, numSamples);
         attackSmoothingFilter.process(crestFactor.getAvgAttack());
         releaseSmoothingFilter.process(crestFactor.getAvgRelease());
+        if (!std::isfinite(attackSmoothingFilter.getState())) attackSmoothingFilter.reset();
+        if (!std::isfinite(releaseSmoothingFilter.getState())) releaseSmoothingFilter.reset();
         if (autoAttack) setAttack(attackSmoothingFilter.getState());
         if (autoRelease) setRelease(releaseSmoothingFilter.getState());
     }

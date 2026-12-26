@@ -20,46 +20,23 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace SIMDMath
 {
+    // Adds in four lanes and in the order of the SSE code this was, so the result is the same to the bit on every processor
     inline float sum(const float* src, int num)
     {
-        if (SystemStats::hasSSE3())
-        {
-            __m128 mmSum = _mm_setzero_ps();
+        float lanes[4] = {};
+        int i = 0;
+        const int rounddown = num - (num % 16);
 
-            int i = 0;
-            int rounddown = num - (num % 16);
-
-            for (; i < rounddown; i += 16)
+        for (; i < rounddown; i += 16)
+            for (int j = 0; j < 4; ++j)
             {
-                __m128 v0 = _mm_loadu_ps(src + i + 0);
-                __m128 v1 = _mm_loadu_ps(src + i + 4);
-                __m128 s01 = _mm_add_ps(v0, v1);
-
-                __m128 v2 = _mm_loadu_ps(src + i + 8);
-                __m128 v3 = _mm_loadu_ps(src + i + 12);
-                __m128 s23 = _mm_add_ps(v2, v3);
-
-                mmSum = _mm_add_ps(mmSum, s01);
-                mmSum = _mm_add_ps(mmSum, s23);
+                lanes[j] += src[i + j] + src[i + 4 + j];
+                lanes[j] += src[i + 8 + j] + src[i + 12 + j];
             }
 
-            for (; i < num; i++)
-                mmSum = _mm_add_ss(mmSum, _mm_load_ss(src + i));
+        for (; i < num; i++)
+            lanes[0] += src[i];
 
-            mmSum = _mm_hadd_ps(mmSum, mmSum);
-            mmSum = _mm_hadd_ps(mmSum, mmSum);
-            return _mm_cvtss_f32(mmSum);
-        }
-
-        // Fallback
-        float s = 0;
-        const float* e = src + num;
-
-        while (src != e)
-        {
-            s += *src;
-            src++;
-        }
-        return s;
+        return (lanes[0] + lanes[1]) + (lanes[2] + lanes[3]);
     }
 }

@@ -123,7 +123,7 @@ float Compressor::getMaxGainReduction()
 
 void Compressor::process(AudioBuffer<float>& buffer)
 {
-    if (!bypassed)
+    if (!bypassed && buffer.getNumSamples() > 0)
     {
         const auto numSamples = buffer.getNumSamples();
         const auto numChannels = buffer.getNumChannels();
@@ -140,7 +140,8 @@ void Compressor::process(AudioBuffer<float>& buffer)
 
         // Get max l/r amplitude values and fill sidechain signal
         FloatVectorOperations::abs(rawSidechainSignal, buffer.getReadPointer(0), numSamples);
-        FloatVectorOperations::max(rawSidechainSignal, rawSidechainSignal, buffer.getReadPointer(1), numSamples);
+        if (numChannels > 1)
+            FloatVectorOperations::max(rawSidechainSignal, rawSidechainSignal, buffer.getReadPointer(1), numSamples);
 
         // Calculate crest factor on max. amplitude values of input buffer
         ballistics.processCrestFactor(rawSidechainSignal, numSamples);
@@ -204,5 +205,6 @@ inline float Compressor::calculateAutoMakeup(const float* src, int numSamples)
 {
     const float sum = SIMDMath::sum(src, numSamples);
     smoothedAutoMakeup.process(-sum / static_cast<float>(numSamples));
+    if (!std::isfinite(smoothedAutoMakeup.getState())) smoothedAutoMakeup.reset(); // or it stays that way for good
     return autoMakeupEnabled ? static_cast<float>(smoothedAutoMakeup.getState()) : 0.0f;
 }
