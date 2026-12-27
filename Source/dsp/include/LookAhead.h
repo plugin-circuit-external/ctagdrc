@@ -28,6 +28,7 @@ public:
     ~LookAhead();
     void prepare(double fs, double delay, int blockSize);
     void process(float* src, int numSamples);
+    void reset();
 
 private:
     void pushSamples(const float* src, int numSamples);

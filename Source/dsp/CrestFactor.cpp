@@ -26,6 +26,11 @@ void CrestFactor::prepare(const double& fs)
     b1 = 1 - a1;
 }
 
+void CrestFactor::reset()
+{
+    peakState = 0.0;
+    rmsState = 0.0;
+}
 
 void CrestFactor::
 process(const float* src, const int numSamples)

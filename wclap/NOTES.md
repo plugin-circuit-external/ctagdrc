@@ -20,6 +20,7 @@ parameters that change while it plays. In the other three AutoRelease is switche
 - The settings are saved. The original forgets all of them when a project is closed.
 - Mono crashed the original: it reads a second channel.
 - An infinite input sample or an empty block silenced the original until it was loaded again, or broke its automatic makeup. It recovers now.
+- A reset by the host clears the envelopes and delays. The original ignores it, and after a very loud sample it stays quiet for a long time.
 - `SIMDMath::sum` adds in plain C++ in the order of the original's SSE code.
 - The original's power symbol has no known origin: `wclap/images/power_white.svg` is our own.
 

@@ -130,6 +130,11 @@ void CtagdrcAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock
         setLatencySamples(0);
 }
 
+void CtagdrcAudioProcessor::reset()
+{
+    compressor.reset();
+}
+
 void CtagdrcAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any

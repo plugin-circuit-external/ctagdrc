@@ -31,6 +31,15 @@ void LevelDetector::prepare(const double& fs)
     state02 = 0.0;
 }
 
+void LevelDetector::reset()
+{
+    crestFactor.reset();
+    attackSmoothingFilter.reset();
+    releaseSmoothingFilter.reset();
+    state01 = 0.0;
+    state02 = 0.0;
+}
+
 void LevelDetector::setAttack(const double& attack)
 {
     if (attack != attackTimeInSeconds)

@@ -32,6 +32,9 @@ public:
     // Delays given AudioBuffer by delayInSamples samples
     void process(AudioBuffer<float>& buffer);
 
+    // Clears the delay-buffer
+    void reset();
+
     // Sets delay
     void setDelay(float delayInSeconds);
 

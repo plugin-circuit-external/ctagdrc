@@ -40,6 +40,14 @@ void Compressor::prepare(const dsp::ProcessSpec& ps)
     smoothedAutoMakeup.setAlpha(0.03);
 }
 
+void Compressor::reset()
+{
+    ballistics.reset();
+    delay.reset();
+    lookahead.reset();
+    smoothedAutoMakeup.reset();
+}
+
 void Compressor::setPower(bool newPower)
 {
     bypassed = newPower;

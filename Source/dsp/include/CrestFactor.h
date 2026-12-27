@@ -31,6 +31,9 @@ public:
     // Prepares processor with ProcessSpec-Object and recalculates coefficients for current ballistics
     void prepare(const double& fs);
 
+    // Forgets the level before
+    void reset();
+
     // Calculates Crest-Factor for given buffer
     void process(const float* src, int numSamples);
 

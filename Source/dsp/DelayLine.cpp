@@ -50,6 +50,11 @@ void DelayLine::process(AudioBuffer<float>& buffer)
     }
 }
 
+void DelayLine::reset()
+{
+    delayBuffer.clear();
+}
+
 void DelayLine::setDelay(float delay)
 {
     //Check if delay is valid, otherwise bypass

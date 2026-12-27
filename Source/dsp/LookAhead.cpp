@@ -35,6 +35,11 @@ void LookAhead::prepare(double fs, double delay, int blockSize)
     rawBuffer = buffer.data();
 }
 
+void LookAhead::reset()
+{
+    std::fill(buffer.begin(), buffer.end(), 0.0f);
+}
+
 void LookAhead::process(float* src, int numSamples)
 {
     pushSamples(src, numSamples);
